@@ -1,94 +1,97 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { gsap, prefersReduced } from "../lib/motion";
 
-export const asset = (p: string) =>
-  `${import.meta.env.BASE_URL}${p.replace(/^\//, "")}`;
+export const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\//, "")}`;
 
-export function Reveal({
-  children,
-  className = "",
-  delay = 0,
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-}) {
+export function useImageReveal() {
   const ref = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
-
   useEffect(() => {
     const el = ref.current;
+    if (!el || prefersReduced()) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          el.classList.add("is-in");
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
+
+export function RevealImage({ src, alt, className = "", sizes = "100vw", srcSet }: { src: string; alt: string; className?: string; sizes?: string; srcSet?: string }) {
+  const ref = useImageReveal();
+  return (
+    <div ref={ref} className="reveal-img overflow-hidden">
+      <img src={asset(src)} alt={alt} loading="lazy" sizes={sizes} srcSet={srcSet ?? `${asset(src.replace(".jpg", "-800.jpg"))} 800w, ${asset(src)} 1600w`} className={className} />
+    </div>
+  );
+}
+
+export function Lines({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReduced()) return;
+    const targets = el.querySelectorAll(".line-inner");
+    gsap.set(targets, { yPercent: 110 });
+    const st = gsap.to(targets, {
+      yPercent: 0,
+      duration: 1.1,
+      ease: "power3.out",
+      stagger: 0.08,
+      delay,
+      scrollTrigger: { trigger: el, start: "top 88%" },
+    });
+    return () => { st.scrollTrigger?.kill(); st.kill(); };
+  }, [delay]);
+  return <div ref={ref} className={className}>{children}</div>;
+}
+
+export function MaskLine({ children }: { children: ReactNode }) {
+  return (
+    <span className="line-mask">
+      <span className="line-inner">{children}</span>
+    </span>
+  );
+}
+
+export function SectionHead({ number, label, title, lead }: { number: string; label: string; title: ReactNode; lead?: string }) {
+  const head = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = head.current;
     if (!el) return;
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          setSeen(true);
+          el.classList.add("is-in");
           io.disconnect();
         }
       },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.05 }
+      { rootMargin: "0px 0px -8% 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className={`reveal ${seen ? "in" : ""} ${className}`}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function Chapter({
-  id,
-  number,
-  label,
-  title,
-  lead,
-  children,
-}: {
-  id: string;
-  number: string;
-  label: string;
-  title: string;
-  lead: string;
-  children?: ReactNode;
-}) {
-  return (
-    <section id={id} className="scroll-mt-16 pt-16 md:pt-24">
-      <div className="mx-auto max-w-[1440px] px-5 md:px-10">
-        <div className="flex items-baseline justify-between border-t border-ink/30 pt-4">
-          <span className="label text-ink">Kapitel {number}</span>
-          <span className="label">{label}</span>
-        </div>
-        <Reveal>
-          <h2 className="mt-8 max-w-[20ch] font-serif text-[clamp(2.1rem,5vw,3.9rem)] leading-[1.02] tracking-[-0.015em] md:mt-12">
-            {title}
-          </h2>
-        </Reveal>
-        <Reveal delay={90}>
-          <p className="mt-6 max-w-[44rem] text-[1.02rem] leading-[1.62] text-ink-soft md:mt-8 md:text-[1.14rem]">
-            {lead}
-          </p>
-        </Reveal>
+    <div className="mx-auto max-w-[1500px] px-5 md:px-10">
+      <div ref={head} className="hairline-head flex items-baseline justify-between pt-4">
+        <span className="hairline-bar" aria-hidden="true" />
+        <span className="label text-green">{number}</span>
+        <span className="label">{label}</span>
       </div>
-      {children}
-    </section>
-  );
-}
-
-export function Caption({ children }: { children: ReactNode }) {
-  return (
-    <figcaption className="label mt-3 flex gap-3">
-      <span aria-hidden="true" className="text-accent">
-        —
-      </span>
-      <span className="max-w-[46rem] normal-case tracking-normal text-[0.78rem] leading-[1.5] text-muted">
-        {children}
-      </span>
-    </figcaption>
+      <Lines className="mt-8 md:mt-12">
+        <h2 className="display text-[clamp(2.6rem,6vw,5.4rem)] text-ink">{title}</h2>
+      </Lines>
+      {lead && (
+        <p className="mt-7 max-w-[42rem] text-[1.02rem] leading-[1.7] text-ink/75 md:mt-9 md:text-[1.1rem]">{lead}</p>
+      )}
+    </div>
   );
 }

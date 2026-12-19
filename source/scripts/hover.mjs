@@ -1,0 +1,17 @@
+import puppeteer from "puppeteer-core";
+const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox"] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto("http://localhost:4173/", { waitUntil: "networkidle0" });
+await page.evaluate(async () => { await document.fonts.ready; });
+await page.addStyleTag({ content: "html{scroll-behavior:auto!important} header{position:absolute!important}" });
+await page.evaluate(() => document.getElementById("laender").scrollIntoView());
+await new Promise(r => setTimeout(r, 800));
+const box = await (await page.$('path[aria-label="Bayern"]')).boundingBox();
+await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+await new Promise(r => setTimeout(r, 700));
+const label = await page.evaluate(() => document.querySelector("#laender h3")?.textContent);
+console.log("panel heading:", label);
+const el = await page.$("#laender .md\\:col-span-5");
+await el.screenshot({ path: "/downloads/landeskunde-shots/desktop-01b-karte-aktiv.png" });
+await browser.close();

@@ -1,0 +1,10 @@
+import puppeteer from "puppeteer-core";
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox"] });
+const p = await b.newPage();
+await p.setViewport({ width: 1440, height: 900 });
+await p.goto("https://gamalelllithy.github.io/deutschland-entdecken/", { waitUntil: "networkidle0" });
+await p.evaluate(async () => { const s = window.innerHeight * 0.6; for (let y = 0; y < document.body.scrollHeight; y += s) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 250)); } });
+await new Promise(r => setTimeout(r, 1500));
+const list = await p.evaluate(() => [...document.images].map(i => ({ src: i.getAttribute("src"), cur: i.currentSrc.split("/").pop(), ok: i.complete && i.naturalWidth > 0 })));
+console.log(JSON.stringify(list, null, 1));
+await b.close();

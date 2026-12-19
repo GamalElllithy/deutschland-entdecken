@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CREDITS, SOURCES } from "../data/content";
+import { gsap, prefersReduced } from "../lib/motion";
 
-type Doc = "impressum" | "datenschutz" | "bildnachweis" | "quellen" | null;
+type Doc = "impressum" | "datenschutz" | "quellen" | "bildnachweis" | null;
 
 const TITLES: Record<Exclude<Doc, null>, string> = {
   impressum: "Impressum",
   datenschutz: "Datenschutz",
-  bildnachweis: "Bildnachweis",
   quellen: "Quellen",
+  bildnachweis: "Bildnachweis",
 };
 
 function DocBody({ doc }: { doc: Exclude<Doc, null> }) {
@@ -15,8 +16,8 @@ function DocBody({ doc }: { doc: Exclude<Doc, null> }) {
     return (
       <div className="space-y-5">
         <p>
-          <strong className="font-normal">Landeskunde</strong> — Ein Magazin über
-          Deutschland. Ausgabe 01, Dezember 2026.
+          <strong className="font-semibold">Landeskunde</strong> — Ein Magazin über Deutschland.
+          Ausgabe 01, Dezember 2026.
         </p>
         <p>
           Konzept, Gestaltung und Umsetzung: Gamal Ellithy.
@@ -24,13 +25,13 @@ function DocBody({ doc }: { doc: Exclude<Doc, null> }) {
           Verantwortlich für den Inhalt: Gamal Ellithy.
         </p>
         <p>
-          Diese Website ist ein unabhängiges Gestaltungsprojekt. Sie ist kein
-          redaktionelles Angebot, verfolgt keine kommerziellen Zwecke und bildet keine
-          realen redaktionellen Strukturen ab.
+          Diese Website ist ein unabhängiges Gestaltungsprojekt. Sie ist kein redaktionelles
+          Angebot, verfolgt keine kommerziellen Zwecke und bildet keine realen redaktionellen
+          Strukturen ab.
         </p>
         <p>
-          Alle Texte wurden für dieses Projekt verfasst. Die verwendeten Fotografien
-          stehen unter freien Lizenzen; die Urheber sind im Bildnachweis genannt.
+          Alle Texte wurden für dieses Projekt verfasst. Die verwendeten Fotografien stehen unter
+          freien Lizenzen; die Urheber sind im Bildnachweis genannt.
         </p>
       </div>
     );
@@ -39,22 +40,21 @@ function DocBody({ doc }: { doc: Exclude<Doc, null> }) {
     return (
       <div className="space-y-5">
         <p>
-          Diese Website erhebt keine personenbezogenen Daten. Es werden keine Cookies
-          gesetzt, keine Analysewerkzeuge eingesetzt und keine Daten an Dritte übermittelt.
+          Diese Website erhebt keine personenbezogenen Daten. Es werden keine Cookies gesetzt,
+          keine Analysewerkzeuge eingesetzt und keine Daten an Dritte übermittelt.
         </p>
         <p>
-          Schriftarten und Bilder werden von diesem Server ausgeliefert. Es werden keine
-          Inhalte von externen Anbietern nachgeladen, auch keine Karten oder Videos.
+          Schriftarten und Bilder werden von diesem Server ausgeliefert. Es werden keine Inhalte
+          von externen Anbietern nachgeladen, auch keine Karten oder Videos.
         </p>
         <p>
           Beim Aufruf der Seite verarbeitet der Hosting-Anbieter technisch notwendige
-          Verbindungsdaten wie IP-Adresse, Zeitpunkt und abgerufene Datei. Diese Daten
-          werden nicht mit anderen Quellen zusammengeführt und nicht zur Profilbildung
-          genutzt.
+          Verbindungsdaten wie IP-Adresse, Zeitpunkt und abgerufene Datei. Diese Daten werden nicht
+          mit anderen Quellen zusammengeführt und nicht zur Profilbildung genutzt.
         </p>
         <p>
-          Weil keine Cookies gesetzt und keine Daten erhoben werden, gibt es auf dieser
-          Website kein Cookie-Banner.
+          Weil keine Cookies gesetzt und keine Daten erhoben werden, gibt es auf dieser Website
+          kein Cookie-Banner.
         </p>
       </div>
     );
@@ -63,22 +63,22 @@ function DocBody({ doc }: { doc: Exclude<Doc, null> }) {
     return (
       <div className="space-y-6">
         <p>
-          Jede Zahl und jede Aussage über Größen, Daten und Rekorde auf dieser Website
-          stammt aus einer der hier genannten Quellen. Wo sich eine Angabe nicht belegen
-          ließ, steht sie nicht auf der Seite.
+          Jede Zahl und jede Aussage über Größen, Daten und Rekorde auf dieser Website stammt aus
+          einer der hier genannten Quellen. Wo sich eine Angabe nicht belegen ließ, steht sie nicht
+          auf der Seite.
         </p>
         <ul className="space-y-4">
           {SOURCES.map((s, i) => (
-            <li key={i} className="border-t border-rule pt-3">
-              <p className="label">{s.chapter}</p>
+            <li key={i} className="border-t border-ink/15 pt-3">
+              <p className="label text-green">{s.chapter}</p>
               <p className="mt-1 text-[0.95rem]">{s.claim}</p>
-              <p className="mt-1 text-[0.85rem] text-muted">{s.source}</p>
+              <p className="mt-1 text-[0.85rem] text-ink/55">{s.source}</p>
               {s.url && (
                 <a
                   href={s.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="mt-1 block break-words text-[0.75rem] text-muted underline decoration-rule underline-offset-2 hover:text-accent"
+                  className="mt-1 block break-words text-[0.75rem] text-ink/45 underline decoration-ink/20 underline-offset-2 hover:text-terra"
                 >
                   {s.url}
                 </a>
@@ -92,22 +92,21 @@ function DocBody({ doc }: { doc: Exclude<Doc, null> }) {
   return (
     <div className="space-y-6">
       <p>
-        Alle Fotografien stammen von Wikimedia Commons und stehen unter Creative
-        Commons-Lizenzen. Sie wurden für dieses Projekt zugeschnitten, nicht inhaltlich
-        verändert.
+        Alle Fotografien stammen von Wikimedia Commons und stehen unter Creative-Commons-Lizenzen.
+        Sie wurden für dieses Projekt zugeschnitten, nicht inhaltlich verändert.
       </p>
       <ul className="space-y-4">
         {CREDITS.map((c) => (
-          <li key={c.title} className="border-t border-rule pt-3">
+          <li key={c.title + c.file} className="border-t border-ink/15 pt-3">
             <p className="text-[0.95rem]">
-              <span className="label mr-2">{c.file}</span>
+              <span className="label mr-2 text-ink/40">{c.file}</span>
               {c.title} — {c.author}, {c.license}
             </p>
             <a
               href={c.url}
               target="_blank"
               rel="noreferrer noopener"
-              className="mt-1 block break-words text-[0.78rem] text-muted underline decoration-rule underline-offset-2 hover:text-accent"
+              className="mt-1 block break-words text-[0.75rem] text-ink/45 underline decoration-ink/20 underline-offset-2 hover:text-terra"
             >
               {c.url}
             </a>
@@ -120,6 +119,28 @@ function DocBody({ doc }: { doc: Exclude<Doc, null> }) {
 
 export default function Footer() {
   const [doc, setDoc] = useState<Doc>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const mark = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (prefersReduced()) return;
+    const el = mark.current;
+    if (!el) return;
+    const tween = gsap.fromTo(
+      el,
+      { y: 44, opacity: 0.35 },
+      {
+        y: 0,
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: { trigger: el, start: "top bottom", end: "top 55%", scrub: 0.6 },
+      }
+    );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, []);
 
   useEffect(() => {
     if (!doc) return;
@@ -129,6 +150,9 @@ export default function Footer() {
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    if (panel.current && !prefersReduced()) {
+      gsap.fromTo(panel.current, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" });
+    }
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
@@ -136,65 +160,64 @@ export default function Footer() {
   }, [doc]);
 
   return (
-    <footer className="mt-20 border-t border-ink/30 md:mt-28">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:grid-cols-12 md:px-10 md:py-16">
-        <div className="md:col-span-5">
-          <p className="font-serif text-[1.6rem] leading-none">Landeskunde</p>
-          <p className="mt-4 max-w-[22rem] text-[0.95rem] leading-[1.6] text-ink-soft">
-            Ein Magazin über Deutschland. Sechzehn Länder, sechs Städte, fünf Landschaften
-            und der Versuch, ein Land nicht in einem Satz zu erklären.
-          </p>
+    <footer className="mt-24 bg-ink text-paper md:mt-32">
+      <div className="mx-auto max-w-[1500px] px-5 py-14 md:px-10 md:py-20">
+        <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="label text-sun">Landeskunde · Ausgabe 01</p>
+            <p ref={mark} className="display mt-3 text-[clamp(3rem,9vw,8rem)] leading-[0.85] tracking-[-0.03em]">
+              Ein Magazin
+              <br />
+              über Deutschland
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-10 md:gap-16">
+            <div>
+              <p className="label text-paper/40">Kapitel</p>
+              <ul className="mt-3 space-y-1.5">
+                {[
+                  ["01", "Entdecken", "entdecken"],
+                  ["02", "Regionen", "regionen"],
+                  ["03", "Städte", "staedte"],
+                  ["04", "Landmarks", "landmarks"],
+                  ["05", "Natur", "natur"],
+                  ["06", "Kultur", "kultur"],
+                  ["07", "Geschichte", "geschichte"],
+                  ["08", "Reisen", "geschichten"],
+                ].map(([n, label, id]) => (
+                  <li key={id} className="flex items-baseline gap-2">
+                    <span className="label text-paper/30">{n}</span>
+                    <a href={`#${id}`} className="text-[0.92rem] text-paper/85 hover:text-sun">
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="label text-paper/40">Rechtliches</p>
+              <ul className="mt-3 space-y-1.5">
+                {(["impressum", "datenschutz", "quellen", "bildnachweis"] as const).map((key) => (
+                  <li key={key}>
+                    <button type="button" onClick={() => setDoc(key)} className="text-[0.92rem] text-paper/85 hover:text-sun">
+                      {TITLES[key]}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
 
-        <nav className="md:col-span-4">
-          <p className="label">Kapitel</p>
-          <ul className="mt-3 space-y-2">
-            {[
-              ["01", "Länder", "laender"],
-              ["02", "Städte", "staedte"],
-              ["03", "Landschaften", "landschaften"],
-              ["04", "Küche", "kueche"],
-              ["05", "Eigenheiten", "eigenheiten"],
-              ["06", "Zahlen", "zahlen"],
-            ].map(([n, label, id]) => (
-              <li key={id} className="flex items-baseline gap-3">
-                <span className="label tabular">{n}</span>
-                <a href={`#${id}`} className="text-[0.95rem] hover:text-accent">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="md:col-span-3">
-          <p className="label">Rechtliches</p>
-          <ul className="mt-3 space-y-2">
-            {(["impressum", "datenschutz", "quellen", "bildnachweis"] as const).map((key) => (
-              <li key={key}>
-                <button
-                  type="button"
-                  onClick={() => setDoc(key)}
-                  className="text-left text-[0.95rem] hover:text-accent"
-                >
-                  {TITLES[key]}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-rule">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-baseline justify-between gap-3 px-5 py-5 md:px-10">
-          <p className="label">Konzept, Gestaltung und Umsetzung: Gamal Ellithy</p>
-          <p className="label">Ausgabe 01 · Dezember 2026</p>
+        <div className="mt-14 flex flex-col gap-3 border-t border-paper/15 pt-5 md:flex-row md:items-baseline md:justify-between">
+          <p className="label text-paper/45">Umsetzung: Gamal Ellithy</p>
+          <p className="label text-paper/45">Alle Fotos: Wikimedia Commons · Quellen und Bildnachweis im Fußbereich</p>
         </div>
       </div>
 
       {doc && (
         <div
-          className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-ink/40 px-4 py-8 backdrop-blur-sm md:py-16"
+          className="fixed inset-0 z-[70] overflow-y-auto bg-ink/70 px-4 py-8 backdrop-blur-sm md:py-16"
           role="dialog"
           aria-modal="true"
           aria-label={TITLES[doc]}
@@ -202,18 +225,18 @@ export default function Footer() {
             if (e.target === e.currentTarget) setDoc(null);
           }}
         >
-          <div className="w-full max-w-[42rem] bg-paper px-6 py-8 md:px-10 md:py-10">
-            <div className="flex items-baseline justify-between gap-4 border-b border-ink/30 pb-4">
-              <h2 className="font-serif text-[1.8rem] leading-none">{TITLES[doc]}</h2>
+          <div ref={panel} className="mx-auto w-full max-w-[46rem] bg-paper px-6 py-8 text-ink md:px-10 md:py-10">
+            <div className="flex items-baseline justify-between gap-4 border-b border-ink/20 pb-4">
+              <h2 className="display text-[1.9rem] leading-none">{TITLES[doc]}</h2>
               <button
                 type="button"
                 onClick={() => setDoc(null)}
-                className="label border border-rule px-3 py-1.5 text-ink hover:border-ink"
+                className="label border border-ink/25 px-3 py-1.5 hover:border-ink"
               >
                 Schließen
               </button>
             </div>
-            <div className="mt-6 text-[0.98rem] leading-[1.62] text-ink-soft">
+            <div className="mt-6 text-[0.97rem] leading-[1.68] text-ink/80">
               <DocBody doc={doc} />
             </div>
           </div>
